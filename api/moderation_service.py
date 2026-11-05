@@ -14,11 +14,6 @@ PENALIZACIONES = {
     5: 30   # Quinta infracción o más: 30 minutos.
 }
 
-
-# Umbrales provisionales de confianza.
-# UMBRAL_CONFIANZA = 0.80
-# UMBRAL_MARGEN = 0.20
-
 # Cantidad de advertencias vulgares necesarias
 # para generar una infracción.
 LIMITE_ADVERTENCIAS_VULGARIDAD = 3
@@ -118,19 +113,55 @@ def evaluar_moderacion(session_id, resultado_modelo):
     # OFENSIVO HACIA PERSONA O GRUPO
     # ==========================================
 
+    # Probabilidad mínima para aplicar una sanción.
+    UMBRAL_SANCION_OFENSIVA = 0.50
+
     # Comprobar si existe una infracción con suficiente confianza.
+    # if categoria in ("OFP", "OFG"):
+
+    #     # Registrar infracción directamente.
+    #     sancion = procesar_infraccion(session_id)
+
+    #     return {
+    #         **sancion,
+    #         "categoria_predicha": categoria,
+    #         "confianza": confianza,
+    #         "margen": margen,
+    #         "tipo_infraccion": "DIRECTA",
+    #         "advertencias_vulgaridad": advertencias
+    #     }
+
+
     if categoria in ("OFP", "OFG"):
+        # Aplicar sanción solo si la probabilidad es >= 50%.
+        if confianza >= UMBRAL_SANCION_OFENSIVA:
 
-        # Registrar infracción directamente.
-        sancion = procesar_infraccion(session_id)
+            # Registrar infracción directamente.
+            sancion = procesar_infraccion(session_id)
 
+            return {
+                **sancion,
+                "categoria_predicha": categoria,
+                "confianza": confianza,
+                "margen": margen,
+                "tipo_infraccion": "DIRECTA",
+                "advertencias_vulgaridad": advertencias
+            }
+
+        # Si la probabilidad es menor al 50%, no sancionar.
         return {
-            **sancion,
+            "estado": "SIN_SANCION",
+            "infracciones": infracciones,
             "categoria_predicha": categoria,
             "confianza": confianza,
             "margen": margen,
-            "tipo_infraccion": "DIRECTA",
-            "advertencias_vulgaridad": advertencias
+            "tipo_infraccion": None,
+            "advertencias_vulgaridad": advertencias,
+            "mensaje": (
+                "El comentario fue identificado como potencialmente "
+                "ofensivo, pero la probabilidad no alcanza el "
+                "umbral mínimo del 50%. No se aplica una sanción."
+            )
         }
 
     # ==========================================

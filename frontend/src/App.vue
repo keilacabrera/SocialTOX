@@ -170,8 +170,7 @@ const titulos = {
         <p v-if="errorAnalisis" class="error-banner" role="alert">{{ errorAnalisis }}</p>
         <h3 class="policy-heading">Reglas vigentes</h3>
         <p class="card-subheading">
-          Las categorías OFP y OFG generan una infracción directa, sin depender
-          de la confianza ni del margen del modelo. La categoría NOE acumula
+          Las categorías OFP y OFG generan una infracción directa. La categoría NOE acumula
           advertencias independientes: al alcanzar 3 advertencias, se convierten
           en una infracción. La categoría NO se permite sin modificar los contadores.
         </p>
